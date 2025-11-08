@@ -1,0 +1,20 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme (LIGHT) -->
+    <style name="Theme.Taxo" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/taxi_yellow</item>
+
+        <!-- Make status/nav bars transparent -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+
+        <!-- Use DARK system icons -->
+        <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="m">true</item>
+    </style>
+
+    <!-- Style for round FABs -->
+    <style name="CircularFab" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+</resources>

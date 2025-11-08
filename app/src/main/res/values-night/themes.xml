@@ -1,0 +1,14 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme (DARK) -->
+    <style name="Theme.Taxo" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/taxi_yellow</item>
+
+        <!-- Make status/nav bars transparent -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+
+        <!-- Use LIGHT (white) system icons -->
+        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="m">false</item>
+    </style>
+</resources>

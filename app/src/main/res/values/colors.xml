@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- From PDF & Prototype -->
+    <color name="taxi_yellow">#FFD700</color>
+    <color name="prototype_yellow_dark">#FBC02D</color>
+    <color name="black">#000000</color>
+    <color name="white">#FFFFFF</color>
+    <color name="grey_light">#D3D3D3</color>
+    <color name="grey_dark">#343A40</color>
+    <color name="prototype_grey_text">#888888</color>
+    <color name="red">#FF0000</color>
+    <color name="green">#28A745</color>
+    <color name="prototype_blue">#007BFF</color>
+
+    <!-- NEW: Added for the professional profile background -->
+    <color name="off_white">#F7F8FA</color>
+
+    <color name="black_meter">#000000</color>
+    <color name="white_meter">#FFFFFF</color>
+</resources>

@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/black_meter"
+    tools:context=".MeterActivity">
+
+    <ImageButton
+        android:id="@+id/btn_meter_close"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/white_circle_background"
+        android:padding="12dp"
+        android:src="@drawable/ic_close"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:tint="@color/black_meter"
+        tools:ignore="ContentDescription" />
+
+    <TextView
+        android:id="@+id/tv_meter_fare"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/dseg7_classic_bold"
+        android:text="0.00"
+        android:textColor="@color/white_meter"
+        android:textSize="190sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.46"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.348" />
+
+    <View
+        android:id="@+id/bottom_anchor"
+        android:layout_width="350dp"
+        android:layout_height="75dp"
+        android:layout_marginBottom="28dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <Button
+        android:id="@+id/btn_meter_start"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:backgroundTint="@color/green"
+        android:fontFamily="@font/nunito_extrabold"
+        android:text="@string/button_start"
+        android:textSize="21sp"
+        android:textStyle="bold"
+        android:textColor="@color/white_meter"
+        android:visibility="visible"
+        app:cornerRadius="20dp"
+        app:layout_constraintBottom_toBottomOf="@id/bottom_anchor"
+        app:layout_constraintEnd_toEndOf="@id/bottom_anchor"
+        app:layout_constraintStart_toStartOf="@id/bottom_anchor"
+        app:layout_constraintTop_toTopOf="@id/bottom_anchor" />
+
+    <LinearLayout
+        android:id="@+id/layout_meter_pause_stop"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        android:weightSum="2"
+        app:layout_constraintBottom_toBottomOf="@id/bottom_anchor"
+        app:layout_constraintEnd_toEndOf="@id/bottom_anchor"
+        app:layout_constraintStart_toStartOf="@id/bottom_anchor"
+        app:layout_constraintTop_toTopOf="@id/bottom_anchor">
+
+        <Button
+            android:id="@+id/btn_meter_pause"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:backgroundTint="@color/taxi_yellow"
+            android:fontFamily="@font/nunito_extrabold"
+            android:text="@string/button_pause"
+            android:textColor="@color/white_meter"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            app:cornerRadius="20dp" />
+
+        <Button
+            android:id="@+id/btn_meter_stop"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="16dp"
+            android:layout_weight="1"
+            android:backgroundTint="@color/red"
+            android:textColor="@color/white_meter"
+            android:fontFamily="@font/nunito_extrabold"
+            android:text="@string/button_stop"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            app:cornerRadius="20dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/distance_block"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="32dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="@id/bottom_anchor"
+        app:layout_constraintEnd_toStartOf="@id/bottom_anchor"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/bottom_anchor">
+
+        <TextView
+            android:id="@+id/tv_meter_distance"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="5dp"
+            android:fontFamily="@font/dseg7_classic_bold"
+            android:text="0.0"
+            android:textColor="@color/white_meter"
+            android:textSize="36sp" />
+
+        <TextView
+            android:id="@+id/label_distance"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/nunito_extrabold"
+            android:text="Distance"
+            android:textColor="@color/white_meter"
+            android:textSize="20sp" />
+    </LinearLayout>
+
+
+    <LinearLayout
+        android:id="@+id/time_block"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="32dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="@id/bottom_anchor"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/bottom_anchor"
+        app:layout_constraintTop_toTopOf="@id/bottom_anchor">
+
+        <TextView
+            android:id="@+id/tv_meter_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="5dp"
+            android:fontFamily="@font/dseg7_classic_bold"
+            android:text="00:00"
+            android:textColor="@color/white_meter"
+            android:textSize="36sp" />
+
+        <TextView
+            android:id="@+id/label_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/nunito_extrabold"
+            android:text="Time"
+            android:textColor="@color/white_meter"
+            android:textSize="20sp" />
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

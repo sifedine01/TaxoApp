@@ -1,0 +1,7 @@
+<!-- (Shape for stats boxes on Main screen) -->
+<!-- FIX: Using '@color/prototype_blue' as defined in colors.xml -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/prototype_blue" />
+    <corners android:radius="12dp" />
+</shape>

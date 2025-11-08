@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand colors -->
+    <color name="taxi_yellow">#FFD700</color>
+    <color name="green">#28A745</color>
+    <color name="red">#FF0000</color>
+
+    <!-- Semantic Colors for Dark Mode -->
+    <color name="black">#FFFFFFFF</color> <!-- Black becomes White -->
+    <color name="white">#121212</color> <!-- White becomes a Dark Grey -->
+    <color name="prototype_grey_text">#B3B3B3</color>
+    <color name="grey_light">#333333</color>
+    <color name="grey_dark">#E0E0E0</color>
+    <color name="black_meter">#000000</color>
+    <color name="white_meter">#FFFFFF</color>
+</resources>

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1097201799763",
+    "project_id": "app-taxo",
+    "storage_bucket": "app-taxo.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1097201799763:android:7049f0ff4cdfaf8667aca6",
+        "android_client_info": {
+          "package_name": "com.example.taxo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAaGq50UY8v1IYhbDNURZe2YDtX2RB4Y6c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

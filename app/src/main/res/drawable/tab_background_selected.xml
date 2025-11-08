@@ -1,0 +1,10 @@
+<!-- (Yellow shape for selected tab) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/taxi_yellow" />
+    <corners android:radius="22dp" />
+    <padding android:bottom="5dp"/>
+    <padding android:left="5dp"/>
+    <padding android:right="5dp"/>
+    <padding android:top="5dp"/>
+</shape>

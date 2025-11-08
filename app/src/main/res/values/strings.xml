@@ -1,0 +1,70 @@
+<resources>
+    <!-- App Name -->
+    <string name="app_name">Taxo</string>
+
+    <!-- Splash Screen -->
+    <string name="taxo_brand">taxo</string>
+
+    <!-- Login/Signup Screen -->
+    <string name="login">Login</string>
+    <string name="signup">Signup</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="name">Name</string>
+    <string name="forgot_password">Forgot Password?</string>
+    <string name="or_login_with">Or login with</string>
+    <string name="or_signup_with">Or signup with</string>
+
+    <!-- Main Meter Buttons -->
+    <string name="button_start">Start</string>
+    <string name="button_pause">Pause</string>
+    <string name="button_resume">Resume</string>
+    <string name="button_stop">Stop</string>
+
+    <!-- Navigation Drawer Header -->
+    <string name="nav_header_desc">Navigation header</string>
+    <string name="driver_name">Driver Name</string>
+    <string name="driver_email_placeholder">driver.email@taxo.com</string>
+
+    <!-- Navigation Drawer Menu Items (FIXED) -->
+    <string name="menu_home">Home</string>
+    <string name="menu_profile">My Profile</string>
+    <string name="menu_emergency">Emergency Contact</string>
+    <string name="menu_reviews">Reviews</string>
+    <string name="menu_logout">Logout</string>
+
+    <!-- Profile Screen -->
+    <string name="logout">Logout</string>
+    <string name="profile_no_name">No Name</string>
+    <string name="stat_total_rides">Total Rides</string>
+    <string name="stat_total_earnings">Total Earnings</string>
+    <string name="stat_total_distance">Total Distance</string>
+    <string name="stat_total_time">Total Time</string>
+
+    <!-- Toast Messages -->
+    <string name="toast_empty_fields">Email and password fields cannot be empty.</string>
+    <string name="toast_login_success">Login Successful!</string>
+    <string name="toast_login_fail">Login Failed: %1$s</string>
+    <string name="toast_signup_success">Signup Successful!</string>
+    <string name="toast_signup_fail_profile">Could not update profile name.</string>
+    <string name="toast_signup_fail">Signup Failed: %1$s</string>
+    <string name="toast_permission_granted">Location permission granted!</string>
+    <string name="toast_permission_denied">Location permission denied. Map will be limited.</string>
+    <string name="toast_ride_started">Ride Started!</string>
+    <string name="toast_ride_paused">Ride Paused</string>
+    <string name="toast_ride_resumed">Ride Resumed</string>
+    <string name="toast_ride_stopped">Ride Stopped</string>
+    <string name="toast_nav_emergency">Emergency Contact selected</string>
+    <string name="toast_nav_reviews">Reviews selected</string>
+    <string name="toast_logged_out">Logged Out</string>
+
+    <!-- Permissions -->
+    <string name="permission_location_rationale">This app needs location access to track your ride.</string>
+
+    <!-- Notifications (from LocationService) -->
+    <string name="notification_tracking_title">Ride in Progress</string>
+    <string name="notification_tracking_text">Your taxi meter is active.</string>
+    <string name="notification_final_fare_title">Ride Complete</string>
+    <string name="notification_final_fare_text">Final Fare: %1$.2f DH\nDistance: %2$s\nTime: %3$s</string>
+
+</resources>
