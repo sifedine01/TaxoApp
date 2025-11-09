@@ -22,7 +22,10 @@
         android:roundIcon="@mipmap/ic_taxi_logo_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Taxo"
-        tools:targetApi="34">
+        tools:targetApi="34"
+        android:hardwareAccelerated="true"
+        android:largeHeap="true"
+        tools:replace="android:allowBackup,android:supportsRtl">
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"
@@ -60,7 +63,8 @@
             android:name=".LocationService"
             android:enabled="true"
             android:exported="false"
-            android:foregroundServiceType="location" />
+            android:foregroundServiceType="location"
+            android:stopWithTask="false"/>
 
     </application>
 

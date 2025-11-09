@@ -28,7 +28,7 @@ import java.util.Locale
 class LocationService : Service() {
 
     private lateinit var fusedLocationClient: FusedLocationProviderClient
-    private lateinit var locationCallback: LocationCallback
+    private var locationCallback: LocationCallback? = null
 
     private var previousLocation: Location? = null
     private var totalDistanceMeters = 0.0
@@ -36,18 +36,9 @@ class LocationService : Service() {
     private var isRidePaused = false
     private var isTracking = false
 
-    private val handler = Handler(Looper.getMainLooper())
-    private val timerRunnable = object : Runnable {
-        override fun run() {
-            if (isTracking && !isRidePaused) {
-                secondsElapsed++
-                broadcastRideUpdate()
-                handler.postDelayed(this, 1000)
-            }
-        }
-    }
+    private var handler: Handler? = null
+    private var timerRunnable: Runnable? = null
 
-    // --- These values are correct as per your PDF ---
     private val BASE_FARE = 2.50
     private val FARE_PER_MINUTE = 0.50
     private val FARE_PER_KM = 1.50
@@ -60,7 +51,7 @@ class LocationService : Service() {
         const val ACTION_PAUSE = "ACTION_PAUSE"
         const val ACTION_RESUME = "ACTION_RESUME"
         const val ACTION_STOP = "ACTION_STOP"
-        const val ACTION_REQUEST_UPDATE = "ACTION_REQUEST_UPDATE" // <-- FIX 1
+        const val ACTION_REQUEST_UPDATE = "ACTION_REQUEST_UPDATE"
 
         const val BROADCAST_RIDE_UPDATE = "BROADCAST_RIDE_UPDATE"
         const val EXTRA_TIME = "EXTRA_TIME"
@@ -70,173 +61,271 @@ class LocationService : Service() {
         private const val NOTIFICATION_CHANNEL_ID = "LocationServiceChannel"
         private const val NOTIFICATION_ID = 123
         private const val FINAL_FARE_NOTIFICATION_ID = 124
+
+        private const val TAG = "LocationService"
     }
 
     override fun onCreate() {
         super.onCreate()
-        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
-        db = FirebaseFirestore.getInstance()
-        auth = FirebaseAuth.getInstance()
-        createLocationCallback()
+        try {
+            fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+            db = FirebaseFirestore.getInstance()
+            auth = FirebaseAuth.getInstance()
+
+            handler = Handler(Looper.getMainLooper())
+
+            createLocationCallback()
+            Log.d(TAG, "Service created successfully")
+        } catch (e: Exception) {
+            Log.e(TAG, "Error in onCreate", e)
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        when (intent?.action) {
-            ACTION_START -> startRide()
-            ACTION_PAUSE -> pauseRide()
-            ACTION_RESUME -> resumeRide()
-            ACTION_STOP -> stopRide()
-            ACTION_REQUEST_UPDATE -> broadcastRideUpdate() // <-- FIX 1
+        try {
+            when (intent?.action) {
+                ACTION_START -> startRide()
+                ACTION_PAUSE -> pauseRide()
+                ACTION_RESUME -> resumeRide()
+                ACTION_STOP -> stopRide()
+                ACTION_REQUEST_UPDATE -> broadcastRideUpdate()
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error in onStartCommand", e)
         }
         return START_NOT_STICKY
     }
 
     private fun startRide() {
-        if (isTracking) return
-        isTracking = true
-        isRidePaused = false
-        secondsElapsed = 0
-        totalDistanceMeters = 0.0
-        previousLocation = null
+        try {
+            if (isTracking) {
+                Log.w(TAG, "Ride already tracking")
+                return
+            }
 
-        startLocationUpdates()
-        startTimer()
-        startForeground(NOTIFICATION_ID, createTrackingNotification())
-        broadcastRideUpdate()
+            isTracking = true
+            isRidePaused = false
+            secondsElapsed = 0
+            totalDistanceMeters = 0.0
+            previousLocation = null
+
+            startLocationUpdates()
+            startTimer()
+            startForeground(NOTIFICATION_ID, createTrackingNotification())
+            broadcastRideUpdate()
+
+            Log.d(TAG, "Ride started successfully")
+        } catch (e: Exception) {
+            Log.e(TAG, "Error starting ride", e)
+            stopRide()
+        }
     }
 
     private fun pauseRide() {
-        if (!isTracking || isRidePaused) return
-        isRidePaused = true
-        stopTimer()
-        broadcastRideUpdate()
+        try {
+            if (!isTracking || isRidePaused) return
+            isRidePaused = true
+            stopTimer()
+            broadcastRideUpdate()
+            Log.d(TAG, "Ride paused")
+        } catch (e: Exception) {
+            Log.e(TAG, "Error pausing ride", e)
+        }
     }
 
     private fun resumeRide() {
-        if (!isTracking || !isRidePaused) return
-        isRidePaused = false
-        startTimer()
-        broadcastRideUpdate()
+        try {
+            if (!isTracking || !isRidePaused) return
+            isRidePaused = false
+            startTimer()
+            broadcastRideUpdate()
+            Log.d(TAG, "Ride resumed")
+        } catch (e: Exception) {
+            Log.e(TAG, "Error resuming ride", e)
+        }
     }
 
     private fun stopRide() {
-        if (!isTracking) return
-        isTracking = false
-        isRidePaused = false
-        stopLocationUpdates()
-        stopTimer()
-        stopForeground(STOP_FOREGROUND_REMOVE)
+        try {
+            if (!isTracking) {
+                Log.w(TAG, "Ride not tracking, nothing to stop")
+                return
+            }
 
-        saveRideToFirestore()
-        sendFinalFareNotification()
+            isTracking = false
+            isRidePaused = false
+            stopLocationUpdates()
+            stopTimer()
+            stopForeground(STOP_FOREGROUND_REMOVE)
 
-        broadcastRideUpdate()
-        stopSelf()
+            saveRideToFirestore()
+            sendFinalFareNotification()
+
+            broadcastRideUpdate()
+
+            Log.d(TAG, "Ride stopped successfully")
+            stopSelf()
+        } catch (e: Exception) {
+            Log.e(TAG, "Error stopping ride", e)
+            stopSelf()
+        }
     }
 
     private fun saveRideToFirestore() {
-        val driverId = auth.currentUser?.uid
-        if (driverId == null) {
-            Log.e("LocationService", "Cannot save ride, user not logged in")
-            return
+        try {
+            val driverId = auth.currentUser?.uid
+            if (driverId == null) {
+                Log.e(TAG, "Cannot save ride, user not logged in")
+                return
+            }
+
+            val distanceKm = totalDistanceMeters / 1000.0
+            val finalFare = calculateFare(distanceKm, secondsElapsed)
+
+            val rideData = hashMapOf(
+                "driverId" to driverId,
+                "distanceKm" to distanceKm,
+                "timeSeconds" to secondsElapsed,
+                "fare" to finalFare,
+                "timestamp" to System.currentTimeMillis()
+            )
+
+            db.collection("rides")
+                .add(rideData)
+                .addOnSuccessListener {
+                    Log.d(TAG, "Ride data saved successfully")
+                }
+                .addOnFailureListener { e ->
+                    Log.e(TAG, "Error saving ride data", e)
+                }
+        } catch (e: Exception) {
+            Log.e(TAG, "Exception in saveRideToFirestore", e)
         }
-
-        val distanceKm = totalDistanceMeters / 1000.0
-        val finalFare = calculateFare(distanceKm, secondsElapsed) // Uses new logic
-
-        val rideData = hashMapOf(
-            "driverId" to driverId,
-            "distanceKm" to distanceKm,
-            "timeSeconds" to secondsElapsed,
-            "fare" to finalFare,
-            "timestamp" to System.currentTimeMillis()
-        )
-
-        db.collection("rides")
-            .add(rideData)
-            .addOnSuccessListener {
-                Log.d("LocationService", "Ride data saved successfully")
-            }
-            .addOnFailureListener { e ->
-                Log.e("LocationService", "Error saving ride data", e)
-            }
     }
 
     private fun createLocationCallback() {
         locationCallback = object : LocationCallback() {
             override fun onLocationResult(locationResult: LocationResult) {
-                if (isRidePaused || !isTracking) return
+                try {
+                    if (isRidePaused || !isTracking) return
 
-                val newLocation = locationResult.lastLocation ?: return
+                    val newLocation = locationResult.lastLocation ?: return
 
-                if (previousLocation != null) {
-                    val distance = previousLocation!!.distanceTo(newLocation)
-                    totalDistanceMeters += distance
+                    if (previousLocation != null) {
+                        val distance = previousLocation!!.distanceTo(newLocation)
+                        if (distance < 100) {
+                            totalDistanceMeters += distance
+                        } else {
+                            Log.w(TAG, "Filtered out unrealistic distance: $distance meters")
+                        }
+                    }
+                    previousLocation = newLocation
+                    broadcastRideUpdate()
+                } catch (e: Exception) {
+                    Log.e(TAG, "Error in location callback", e)
                 }
-                previousLocation = newLocation
-                broadcastRideUpdate()
             }
         }
     }
 
     private fun startLocationUpdates() {
-        val locationRequest = LocationRequest.Builder(
-            Priority.PRIORITY_HIGH_ACCURACY, 5000
-        ).build()
-
         try {
-            fusedLocationClient.requestLocationUpdates(
-                locationRequest,
-                locationCallback,
-                Looper.getMainLooper()
-            )
+            val locationRequest = LocationRequest.Builder(
+                Priority.PRIORITY_HIGH_ACCURACY, 5000
+            ).apply {
+                setMinUpdateIntervalMillis(3000)
+                setMaxUpdateDelayMillis(10000)
+            }.build()
+
+            locationCallback?.let { callback ->
+                fusedLocationClient.requestLocationUpdates(
+                    locationRequest,
+                    callback,
+                    Looper.getMainLooper()
+                )
+                Log.d(TAG, "Location updates started")
+            }
         } catch (e: SecurityException) {
-            Log.e("LocationService", "Location permission not granted", e)
+            Log.e(TAG, "Location permission not granted", e)
+            stopRide()
+        } catch (e: Exception) {
+            Log.e(TAG, "Error starting location updates", e)
             stopRide()
         }
     }
 
     private fun stopLocationUpdates() {
-        fusedLocationClient.removeLocationUpdates(locationCallback)
+        try {
+            locationCallback?.let { callback ->
+                fusedLocationClient.removeLocationUpdates(callback)
+                Log.d(TAG, "Location updates stopped")
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error stopping location updates", e)
+        }
     }
 
     private fun startTimer() {
-        handler.post(timerRunnable)
+        try {
+            stopTimer()
+
+            timerRunnable = object : Runnable {
+                override fun run() {
+                    try {
+                        if (isTracking && !isRidePaused) {
+                            secondsElapsed++
+                            broadcastRideUpdate()
+                            handler?.postDelayed(this, 1000)
+                        }
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Error in timer runnable", e)
+                    }
+                }
+            }
+
+            handler?.post(timerRunnable!!)
+            Log.d(TAG, "Timer started")
+        } catch (e: Exception) {
+            Log.e(TAG, "Error starting timer", e)
+        }
     }
 
     private fun stopTimer() {
-        handler.removeCallbacks(timerRunnable)
+        try {
+            timerRunnable?.let { runnable ->
+                handler?.removeCallbacks(runnable)
+            }
+            timerRunnable = null
+            Log.d(TAG, "Timer stopped")
+        } catch (e: Exception) {
+            Log.e(TAG, "Error stopping timer", e)
+        }
     }
 
     private fun broadcastRideUpdate() {
-        val distanceKm = totalDistanceMeters / 1000.0
-        val fare = calculateFare(distanceKm, secondsElapsed) // Uses new logic
+        try {
+            val distanceKm = totalDistanceMeters / 1000.0
+            val fare = calculateFare(distanceKm, secondsElapsed)
 
-        val statusMap = hashMapOf("isTracking" to isTracking, "isPaused" to isRidePaused)
+            val statusMap = hashMapOf("isTracking" to isTracking, "isPaused" to isRidePaused)
 
-        val intent = Intent(BROADCAST_RIDE_UPDATE).apply {
-            putExtra(EXTRA_TIME, secondsElapsed)
-            putExtra(EXTRA_DISTANCE, distanceKm)
-            putExtra(EXTRA_FARE, fare)
-            putExtra(EXTRA_STATUS, statusMap)
+            val intent = Intent(BROADCAST_RIDE_UPDATE).apply {
+                putExtra(EXTRA_TIME, secondsElapsed)
+                putExtra(EXTRA_DISTANCE, distanceKm)
+                putExtra(EXTRA_FARE, fare)
+                putExtra(EXTRA_STATUS, statusMap)
+            }
+            LocalBroadcastManager.getInstance(this).sendBroadcast(intent)
+        } catch (e: Exception) {
+            Log.e(TAG, "Error broadcasting ride update", e)
         }
-        LocalBroadcastManager.getInstance(this).sendBroadcast(intent)
     }
 
-    // ---
-    // --- FIX 2: THE NEW CALCULATION LOGIC ---
-    // ---
     private fun calculateFare(distanceKm: Double, timeSeconds: Int): Double {
-        // This calculates *completed* minutes. e.g., 119 seconds / 60 = 1 minute.
         val completedMinutes = timeSeconds / 60
-
-        // This calculates *completed* kilometers. e.g., 1.9 km.toInt() = 1 km.
         val completedKms = distanceKm.toInt()
-
         val timeFare = completedMinutes * FARE_PER_MINUTE
         val distanceFare = completedKms * FARE_PER_KM
-
-        // This perfectly matches your teacher's logic.
         return BASE_FARE + distanceFare + timeFare
     }
 
@@ -254,40 +343,54 @@ class LocationService : Service() {
             .setSmallIcon(R.drawable.ic_taxi_logo)
             .setContentIntent(pendingIntent)
             .setOngoing(true)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .build()
     }
 
     private fun sendFinalFareNotification() {
-        createNotificationChannel()
+        try {
+            createNotificationChannel()
 
-        val distanceKm = totalDistanceMeters / 1000.0
-        val finalFare = calculateFare(distanceKm, secondsElapsed) // Uses new logic
-        val totalTime = formatTime(secondsElapsed)
-        val distanceStr = format(Locale.US, "%.1f km", distanceKm)
+            val distanceKm = totalDistanceMeters / 1000.0
+            val finalFare = calculateFare(distanceKm, secondsElapsed)
+            val totalTime = formatTime(secondsElapsed)
+            val distanceStr = format(Locale.US, "%.1f km", distanceKm)
 
-        val notificationText =
-            getString(R.string.notification_final_fare_text, finalFare, distanceStr, totalTime)
+            val notificationText =
+                getString(R.string.notification_final_fare_text, finalFare, distanceStr, totalTime)
 
-        val notification = NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
-            .setContentTitle(getString(R.string.notification_final_fare_title))
-            .setContentText(notificationText)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(notificationText))
-            .setSmallIcon(R.drawable.ic_taxi_logo)
-            .setAutoCancel(true)
-            .build()
+            val notification = NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
+                .setContentTitle(getString(R.string.notification_final_fare_title))
+                .setContentText(notificationText)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(notificationText))
+                .setSmallIcon(R.drawable.ic_taxi_logo)
+                .setAutoCancel(true)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .build()
 
-        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        manager.notify(FINAL_FARE_NOTIFICATION_ID, notification)
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.notify(FINAL_FARE_NOTIFICATION_ID, notification)
+        } catch (e: Exception) {
+            Log.e(TAG, "Error sending final fare notification", e)
+        }
     }
 
     private fun createNotificationChannel() {
-        val channel = NotificationChannel(
-            NOTIFICATION_CHANNEL_ID,
-            "Location Tracking",
-            NotificationManager.IMPORTANCE_LOW
-        )
-        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        manager.createNotificationChannel(channel)
+        try {
+            val channel = NotificationChannel(
+                NOTIFICATION_CHANNEL_ID,
+                "Location Tracking",
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = "Tracks your ride location"
+                setShowBadge(false)
+            }
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.createNotificationChannel(channel)
+        } catch (e: Exception) {
+            Log.e(TAG, "Error creating notification channel", e)
+        }
     }
 
     private fun formatTime(totalSeconds: Int): String {
@@ -296,16 +399,37 @@ class LocationService : Service() {
         return format(Locale.US, "%02d:%02d", minutes, seconds)
     }
 
-
     override fun onBind(intent: Intent?): IBinder? {
         return null
     }
 
     override fun onDestroy() {
-        stopTimer()
-        if (isTracking) {
-            stopLocationUpdates()
+        try {
+            Log.d(TAG, "Service being destroyed")
+            stopTimer()
+            if (isTracking) {
+                stopLocationUpdates()
+            }
+
+            handler = null
+            timerRunnable = null
+            locationCallback = null
+            previousLocation = null
+
+        } catch (e: Exception) {
+            Log.e(TAG, "Error in onDestroy", e)
+        } finally {
+            super.onDestroy()
         }
-        super.onDestroy()
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        try {
+            Log.d(TAG, "Task removed - keeping service alive")
+            // Don't stop the service when user swipes away the app
+        } catch (e: Exception) {
+            Log.e(TAG, "Error in onTaskRemoved", e)
+        }
+        super.onTaskRemoved(rootIntent)
     }
 }
