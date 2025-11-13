@@ -1,9 +1,4 @@
 # Flight Booking App Exercise
-
-[<img src="httpsimg.shields.io/badge/Language-Kotlin-blueviolet?style=for-the-badge" alt="Language: Kotlin" />](https://kotlinlang.org/)
-[<img src="httpsimg.shields.io/badge/Platform-Android-green?style=for-the-badge" alt="Platform: Android" />](https://developer.android.com/)
-[<img src="httpsimg.shields.io/badge/UI-Fragments-orange?style=for-the-badge" alt="UI: Fragments" />](https://developer.android.com/guide/fragments)
-
 A simple Android application demonstrating a master-detail flight booking UI. Users can browse a list of flights, sort them, and view a detailed ticket upon selection. This project is built with Kotlin and uses Fragments to create a responsive split-screen layout.
 
 ---
